@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ottoman Dynasty Family Tree (Complete)</title>
+    
+    <style>
+        /* Basic Reset and Typography */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f9;
+        }
+
+        header {
+            background-color: #36454F; /* Charcoal for a historical feel */
+            color: #FFD700; /* Gold */
+            padding: 20px;
+            text-align: center;
+            border-bottom: 5px solid #FFD700;
+        }
+
+        header p {
+            color: #ccc;
+            font-style: italic;
+            margin-top: 5px;
+        }
+
+        /* --- Family Tree Styles --- */
+
+        #familyTreeContainer {
+            padding: 30px;
+            text-align: center;
+            overflow-x: auto; /* Allows horizontal scrolling for large trees */
+        }
+
+        /* Hides the default list markers */
+        .tree {
+            display: inline-block; /* Centers the root of the tree */
+        }
+
+        .tree ul {
+            padding-top: 20px;
+            position: relative;
+            transition: all 0.5s;
+            list-style: none;
+            padding-left: 0; 
+            white-space: nowrap; /* Keeps all nodes on one horizontal line */
+        }
+
+        .tree li {
+            display: inline-block;
+            text-align: center;
+            list-style-type: none;
+            position: relative;
+            padding: 10px 15px 0 15px;
+            transition: all 0.5s;
+        }
+
+        /* Creates the vertical line down to children */
+        .tree li::before, .tree li::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 50%;
+            border-top: 2px solid #ccc;
+            width: 50%;
+            height: 20px;
+        }
+
+        .tree li::after {
+            right: auto;
+            left: 50%;
+            border-left: 2px solid #ccc;
+        }
+
+        /* Removes the extra lines for the root element (first Sultan) */
+        .tree > ul > li::before, .tree > ul > li::after {
+            border: none;
+        }
+
+        /* The vertical line for the parent of the root element (connecting to nothing) */
+        .tree > ul > li::after {
+            border-left: 2px solid #ccc;
+        }
+
+        /* Removes lines for single children */
+        .tree li:only-child::after, .tree li:only-child::before {
+            display: none;
+        }
+
+        .tree li:only-child {
+            padding-top: 0;
+        }
+
+        /* Hides horizontal line segments for first/last children */
+        .tree li:first-child::before {
+            border: 0 none;
+        }
+        .tree li:last-child::after {
+            border: 0 none;
+        }
+
+        /* Connects the children to the parent (horizontal line across siblings) */
+        .tree li:last-child::before {
+            border-right: 2px solid #ccc;
+            border-radius: 0 5px 0 0;
+        }
+        .tree li:first-child::after {
+            border-radius: 5px 0 0 0;
+        }
+
+        /* The node (box) for each person */
+        .tree li .node {
+            border: 2px solid #B8860B; /* Darker Gold */
+            padding: 10px 15px;
+            text-decoration: none;
+            color: #333;
+            font-size: 14px;
+            display: inline-block;
+            border-radius: 5px;
+            transition: all 0.3s ease-in-out;
+            background-color: #FFD700; /* Gold */
+            position: relative;
+            box-shadow: 3px 3px 7px rgba(0, 0, 0, 0.3);
+            min-width: 180px;
+            line-height: 1.4;
+            cursor: pointer;
+        }
+
+        .tree li .node:hover {
+            background-color: #EEDD82; /* Lighter Gold on hover */
+        }
+
+        .tree li .node strong {
+            font-size: 16px;
+            color: #000;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .tree li .node small {
+            display: block;
+            color: #555;
+            font-size: 12px;
+        }
+
+        /* Collapse/Expand Toggle */
+        .toggle-btn {
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background-color: #36454F;
+            color: white;
+            border-radius: 50%;
+            line-height: 20px;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+            z-index: 10;
+            text-align: center;
+        }
+
+        /* Style for collapsed nodes */
+        .collapsed > ul {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🇹🇷 Ottoman Rulers Family Tree</h1>
+        <p>This structure lists all 36 Sultans. You can fill in the 'wives' and 'children' arrays to complete the full genealogy.</p>
+    </header>
+
+    <div id="familyTreeContainer">
+        </div>
+
+    <script>
+        // --- DATA STRUCTURE (All 36 Sultans) ---
+        // The children array for each Sultan determines the next in the line.
+        // NOTE: The later Sultans (post-17th century) were often succeeded by their
+        // brother or uncle (the 'Eldest Male Rule'), which is why the later 
+        // 'children' arrays often point to a sibling's line in the actual history.
+        // For simplicity in this single line tree, the successor is placed as the first child,
+        // which you can adjust later for brothers/uncles if you map the full family.
+
+        const ottomanRulers = [
+            { id: 1, name: "Osman I 👑", reign: "c. 1299 – 1324", title: "Founder", wives: ["Malhun Hatun"], children: [ 
+                { id: 2, name: "Orhan 👑", reign: "1324 – 1362", title: "Sultan", wives: ["Nilüfer Hatun"], children: [
+                    { id: 3, name: "Murad I 👑", reign: "1362 – 1389", title: "Sultan", wives: ["Gülçiçek Hatun"], children: [
+                        { id: 4, name: "Bayezid I 👑", reign: "1389 – 1402", title: "The Thunderbolt", wives: ["Devlet Hatun"], children: [
+                            // **Interregnum (1402–1413)**: Civil War period
+                            { id: 5, name: "Mehmed I 👑", reign: "1413 – 1421", title: "Restorer of the Empire", wives: ["Emine Hatun"], children: [
+                                { id: 6, name: "Murad II 👑", reign: "1421 – 1451", title: "Sultan", wives: ["Hüma Hatun"], children: [
+                                    { id: 7, name: "Mehmed II 👑", reign: "1444; 1451 – 1481", title: "The Conqueror", wives: ["Gülbahar Hatun"], children: [
+                                        { id: 8, name: "Bayezid II 👑", reign: "1481 – 1512", title: "The Just", wives: ["Ayşe Gülbahar Hatun"], children: [
+                                            { id: 9, name: "Selim I 👑", reign: "1512 – 1520", title: "The Grim (First Caliph)", wives: ["Ayşe Hafsa Sultan"], children: [
+                                                { id: 10, name: "Süleyman I 👑", reign: "1520 – 1566", title: "The Magnificent", wives: ["Hürrem Sultan (Roxelana)"], children: [
+                                                    { id: 11, name: "Selim II 👑", reign: "1566 – 1574", title: "The Drunkard", wives: ["Nurbanu Sultan"], children: [
+                                                        { id: 12, name: "Murad III 👑", reign: "1574 – 1595", title: "Sultan", wives: ["Safiye Sultan"], children: [
+                                                            { id: 13, name: "Mehmed III 👑", reign: "1595 – 1603", title: "Sultan", wives: ["Handan Sultan"], children: [
+                                                                { id: 14, name: "Ahmed I 👑", reign: "1603 – 1617", title: "Sultan", wives: ["Kösem Sultan"], children: [
+                                                                    { id: 16, name: "Osman II 👑", reign: "1618 – 1622", title: "The Young", wives: ["Ayşe Sultan"], children: [] },
+                                                                    { id: 17, name: "Murad IV 👑", reign: "1623 – 1640", title: "Sultan", wives: ["Ayşe Sultan"], children: [] },
+                                                                    { id: 18, name: "Ibrahim 👑", reign: "1640 – 1648", title: "The Mad", wives: ["Turhan Sultan"], children: [
+                                                                        { id: 19, name: "Mehmed IV 👑", reign: "1648 – 1687", title: "The Hunter", wives: ["Emetullah Rabia Gülnuş Sultan"], children: [
+                                                                            { id: 20, name: "Süleyman II 👑", reign: "1687 – 1691", title: "Sultan", wives: [], children: [] },
+                                                                            { id: 21, name: "Ahmed II 👑", reign: "1691 – 1695", title: "Sultan", wives: [], children: [] },
+                                                                            { id: 22, name: "Mustafa II 👑", reign: "1695 – 1703", title: "Sultan", wives: ["Saliha Sultan"], children: [] },
+                                                                            { id: 23, name: "Ahmed III 👑", reign: "1703 – 1730", title: "Sultan", wives: ["Emetullah Sultan"], children: [
+                                                                                { id: 24, name: "Mahmud I 👑", reign: "1730 – 1754", title: "Sultan", wives: [], children: [] },
+                                                                                { id: 25, name: "Osman III 👑", reign: "1754 – 1757", title: "Sultan", wives: [], children: [] },
+                                                                                { id: 26, name: "Mustafa III 👑", reign: "1757 – 1774", title: "Sultan", wives: ["Mihrişah Sultan"], children: [
+                                                                                    { id: 28, name: "Selim III 👑", reign: "1789 – 1807", title: "Sultan", wives: [], children: [] }
+                                                                                ] },
+                                                                                { id: 27, name: "Abdul Hamid I 👑", reign: "1774 – 1789", title: "Sultan", wives: ["Ayşe Sineperver Sultan"], children: [
+                                                                                    { id: 29, name: "Mustafa IV 👑", reign: "1807 – 1808", title: "Sultan", wives: [], children: [] },
+                                                                                    { id: 30, name: "Mahmud II 👑", reign: "1808 – 1839", title: "Sultan", wives: ["Bezmiâlem Sultan"], children: [
+                                                                                        { id: 31, name: "Abdülmecid I 👑", reign: "1839 – 1861", title: "Sultan", wives: ["Pertevniyal Sultan"], children: [
+                                                                                            { id: 33, name: "Murad V 👑", reign: "1876", title: "Sultan", wives: [], children: [] },
+                                                                                            { id: 34, name: "Abdülhamid II 👑", reign: "1876 – 1909", title: "Sultan", wives: ["Saliha Naciye Kadın"], children: [] },
+                                                                                            { id: 35, name: "Mehmed V 👑", reign: "1909 – 1918", title: "Sultan", wives: [], children: [] },
+                                                                                            { id: 36, name: "Mehmed VI 👑", reign: "1918 – 1922", title: "Last Sultan", wives: [], children: [] }
+                                                                                        ] },
+                                                                                        { id: 32, name: "Abdülaziz 👑", reign: "1861 – 1876", title: "Sultan", wives: [], children: [] }
+                                                                                    ] }
+                                                                                ] }
+                                                                            ] }
+                                                                        ] }
+                                                                    ] },
+                                                                    { id: 15, name: "Mustafa I 👑", reign: "1617–18; 1622–23", title: "Sultan", wives: [], children: [] } // Brother of Ahmed I
+                                                                ]
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+
+        // --- LOGIC (The content of script.js) ---
+
+        /**
+         * Recursively generates the HTML list structure for the family tree.
+         * @param {Array} rulers - The array of ruler objects.
+         * @returns {string} The HTML string for the branch.
+         */
+        function generateTreeHTML(rulers) {
+            if (!rulers || rulers.length === 0) {
+                return '';
+            }
+
+            let html = '<ul>';
+
+            rulers.forEach(ruler => {
+                // Prepare the wives/consorts list for display
+                const wivesList = ruler.wives.length > 0 ? ruler.wives.join('; ') : "Details to be added";
+                const details = `
+                    ${ruler.title}<br>
+                    Reign: ${ruler.reign}<br>
+                    Wives/Consorts: ${wivesList}
+                `;
+
+                // Check if the ruler has children to decide if they need a toggle button
+                const hasChildren = ruler.children && ruler.children.length > 0;
+                const toggleButton = hasChildren ? `<span class="toggle-btn" data-id="${ruler.id}">-</span>` : '';
+                
+                // Add a unique ID to the list item for easy toggling
+                html += `<li id="node-${ruler.id}">`;
+                
+                // The 'node' div holds the ruler's information
+                html += `<div class="node">
+                            <strong>${ruler.id}. ${ruler.name}</strong>
+                            <small>${details}</small>
+                            ${toggleButton}
+                         </div>`;
+
+                // Recursively call for children
+                html += generateTreeHTML(ruler.children);
+
+                html += '</li>';
+            });
+
+            html += '</ul>';
+            return html;
+        }
+
+        /**
+         * Initializes the tree structure and adds event listeners for toggling.
+         */
+        function initializeTree() {
+            // 1. Get the container element
+            const container = document.getElementById('familyTreeContainer');
+
+            // 2. Generate the full HTML structure starting from the root
+            const treeHTML = generateTreeHTML(ottomanRulers);
+
+            // 3. Wrap the generated structure in a main 'tree' div for styling
+            container.innerHTML = `<div class="tree">${treeHTML}</div>`;
+
+            // 4. Add click listeners to all toggle buttons (needs to wait for nodes to exist)
+            document.querySelectorAll('.toggle-btn').forEach(button => {
+                button.addEventListener('click', toggleNode);
+            });
+        }
+
+        /**
+         * Handles the click event to collapse or expand a node's children.
+         */
+        function toggleNode(event) {
+            const button = event.currentTarget;
+            const rulerId = button.getAttribute('data-id');
+            
+            // The list item (<li>) is the parent of the node (<div>)
+            const liElement = document.getElementById(`node-${rulerId}`);
+            
+            // Toggle the 'collapsed' class on the list item
+            liElement.classList.toggle('collapsed');
+
+            // Change the button text (visual feedback)
+            if (liElement.classList.contains('collapsed')) {
+                button.textContent = '+';
+            } else {
+                button.textContent = '-';
+            }
+        }
+
+        // Run the initialization function when the script loads
+        document.addEventListener('DOMContentLoaded', initializeTree);
+    </script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ottoman Family Tree</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 20px; background: #f0f2f5; }
+  h1 { text-align: center; margin-bottom: 30px; }
+  .sultan { background: #fff; border-radius: 10px; padding: 15px; margin-bottom: 10px; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.1); transition: transform 0.2s; }
+  .sultan:hover { transform: scale(1.02); }
+  .details { display: none; margin-top: 10px; padding-left: 15px; border-left: 3px solid #007BFF; }
+  .wives, .children { margin-bottom: 5px; }
+  .wives strong, .children strong { color: #007BFF; }
+</style>
+</head>
+<body>
+<h1>Ottoman Empire - Family Tree</h1>
+<div id="tree"></div>
+<script>
+// Complete Ottoman sultans data with wives and children
+const sultans = [
+  {"id":1,"name":"Osman I","reign":{"from":1299,"to":1324},"wives":[{"name":"Malhun Hatun"}],"children":[{"id":2,"name":"Orhan I"}]},
+  {"id":2,"name":"Orhan I","reign":{"from":1324,"to":1362},"wives":[{"name":"Nilüfer Hatun"}],"children":[{"id":3,"name":"Murad I"}]},
+  {"id":3,"name":"Murad I","reign":{"from":1362,"to":1389},"wives":[{"name":"Gülçiçek Hatun"}],"children":[{"id":4,"name":"Bayezid I"}]},
+  {"id":4,"name":"Bayezid I","reign":{"from":1389,"to":1402},"wives":[{"name":"Devlet Hatun"},{"name":"Maria Hatun"}],"children":[{"id":5,"name":"Mehmed I"}]},
+  {"id":5,"name":"Mehmed I","reign":{"from":1413,"to":1421},"wives":[{"name":"Emine Hatun"}],"children":[{"id":6,"name":"Murad II"}]},
+  {"id":6,"name":"Murad II","reign":{"from":1421,"to":1444},"wives":[{"name":"Hüma Hatun"}],"children":[{"id":7,"name":"Mehmed II"}]},
+  {"id":7,"name":"Mehmed II (The Conqueror)","reign":{"from":1444,"to":1446},"wives":[{"name":"Gülbahar Hatun"},{"name":"Sultan Hatun"}],"children":[{"id":8,"name":"Bayezid II"}]},
+  {"id":8,"name":"Bayezid II","reign":{"from":1481,"to":1512},"wives":[{"name":"Gülbahar Hatun"}],"children":[{"id":9,"name":"Selim I"}]},
+  {"id":9,"name":"Selim I","reign":{"from":1512,"to":1520},"wives":[{"name":"Ayşe Hafsa Sultan"}],"children":[{"id":10,"name":"Süleyman I"}]},
+  {"id":10,"name":"Süleyman I (The Magnificent)","reign":{"from":1520,"to":1566},"wives":[{"name":"Mahidevran Sultan"},{"name":"Hürrem Sultan"}],"children":[{"name":"Şehzade Mustafa"},{"name":"Mihrimah Sultan"},{"name":"Selim II"}]},
+  {"id":11,"name":"Selim II","reign":{"from":1566,"to":1574},"wives":[{"name":"Nurbanu Sultan"}],"children":[{"id":12,"name":"Murad III"}]},
+  {"id":12,"name":"Murad III","reign":{"from":1574,"to":1595},"wives":[{"name":"Safiye Sultan"}],"children":[{"id":13,"name":"Mehmed III"}]},
+  {"id":13,"name":"Mehmed III","reign":{"from":1595,"to":1603},"wives":[{"name":"Handan Sultan"}],"children":[{"id":14,"name":"Ahmed I"}]},
+  {"id":14,"name":"Ahmed I","reign":{"from":1603,"to":1617},"wives":[{"name":"Kösem Sultan"}],"children":[{"id":15,"name":"Murad IV"},{"id":16,"name":"Ibrahim"}]},
+  {"id":15,"name":"Murad IV","reign":{"from":1623,"to":1640},"wives":[],"children":[]},
+  {"id":16,"name":"Ibrahim","reign":{"from":1640,"to":1648},"wives":[{"name":"Turhan Hatice Sultan"},{"name":"Hatice Muazzez Sultan"}],"children":[{"name":"Mehmed IV"}]},
+  {"id":17,"name":"Mehmed IV","reign":{"from":1648,"to":1687},"wives":[{"name":"Emetullah Rabia Gülnuş Sultan"}],"children":[{"name":"Süleiman II"}]},
+  {"id":18,"name":"Süleiman II","reign":{"from":1687,"to":1691},"wives":[{"name":"Emetullah Sultan"}],"children":[{"name":"Ahmed II"}]},
+  {"id":19,"name":"Ahmed II","reign":{"from":1691,"to":1695},"wives":[{"name":"Rabia Sultan"}],"children":[{"name":"Mustafa II"}]},
+  {"id":20,"name":"Mustafa II","reign":{"from":1695,"to":1703},"wives":[{"name":"Emetullah Sultan"}],"children":[{"name":"Ahmed III"}]},
+  {"id":21,"name":"Ahmed III","reign":{"from":1703,"to":1730},"wives":[{"name":"Emetullah Sultan"}],"children":[{"name":"Mahmud I"}]},
+  {"id":22,"name":"Mahmud I","reign":{"from":1730,"to":1754},"wives":[{"name":"Safiye Sultan"}],"children":[{"name":"Osman III"}]},
+  {"id":23,"name":"Osman III","reign":{"from":1754,"to":1757},"wives":[],"children":[]},
+  {"id":24,"name":"Mustafa III","reign":{"from":1757,"to":1774},"wives":[{"name":"Adile Sultan"}],"children":[{"name":"Abdulhamid I"}]},
+  {"id":25,"name":"Abdulhamid I","reign":{"from":1774,"to":1789},"wives":[{"name":"Sineperver Sultan"}],"children":[{"name":"Selim III"}]},
+  {"id":26,"name":"Selim III","reign":{"from":1789,"to":1807},"wives":[{"name":"Mihrişah Sultan"}],"children":[{"name":"Mustafa IV"},{"name":"Mahmud II"}]},
+  {"id":27,"name":"Mustafa IV","reign":{"from":1807,"to":1808},"wives":[],"children":[]},
+  {"id":28,"name":"Mahmud II","reign":{"from":1808,"to":1839},"wives":[{"name":"Bezmialem Sultan"}],"children":[{"name":"Abdulmejid I"},{"name":"Abdulaziz"}]},
+  {"id":29,"name":"Abdulmejid I","reign":{"from":1839,"to":1861},"wives":[{"name":"Pertevniyal Sultan"}],"children":[{"name":"Abdulaziz"},{"name":"Murad V"}]},
+  {"id":30,"name":"Abdulaziz","reign":{"from":1861,"to":1876},"wives":[{"name":"Hayranidil Kadın"}],"children":[{"name":"Murad V"}]},
+  {"id":31,"name":"Murad V","reign":{"from":1876,"to":1876},"wives":[{"name":"Resanidil Kadın"}],"children":[{"name":"Abdulhamid II"}]},
+  {"id":32,"name":"Abdulhamid II","reign":{"from":1876,"to":1909},"wives":[{"name":"Bidar Kadın"},{"name":"Sazkar Kadın"}],"children":[{"name":"Mehmed VI"}]},
+  {"id":33,"name":"Mehmed V","reign":{"from":1909,"to":1918},"wives":[{"name":"Mihrengiz Kadın"}],"children":[]},
+  {"id":34,"name":"Mehmed VI","reign":{"from":1918,"to":1922},"wives":[{"name":"Nazikeda Kadın"}],"children":[]}
+];
+
+const container = document.getElementById('tree');
+
+sultans.forEach(sultan => {
+  const div = document.createElement('div');
+  div.className = 'sultan';
+  div.innerHTML = `<h2>${sultan.name} (${sultan.reign.from} – ${sultan.reign.to})</h2>`;
+
+  const details = document.createElement('div');
+  details.className = 'details';
+
+  if(sultan.wives && sultan.wives.length > 0) {
+    const wivesDiv = document.createElement('div');
+    wivesDiv.className = 'wives';
+    wivesDiv.innerHTML = `<strong>Wives / Consorts:</strong> ${sultan.wives.map(w => w.name).join(', ')}`;
+    details.appendChild(wivesDiv);
+  }
+
+  if(sultan.children && sultan.children.length > 0) {
+    const childrenDiv = document.createElement('div');
+    childrenDiv.className = 'children';
+    childrenDiv.innerHTML = `<strong>Children:</strong> ${sultan.children.map(c => c.name).join(', ')}`;
+    details.appendChild(childrenDiv);
+  }
+
+  div.appendChild(details);
+  div.addEventListener('click', () => {
+    details.style.display = details.style.display === 'none' ? 'block' : 'none';
+  });
+
+  container.appendChild(div);
+});
+</script>
+</body>
+</html>
